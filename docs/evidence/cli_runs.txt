@@ -1,0 +1,153 @@
+Lab 05 - JFET Analyzer: Actual CLI Verification Runs
+Captured: 2026-12-15T17:50:37+07:00
+Working directory: C:\Users\B6807924\Documents\Default Project\jfet-analyzer
+Python: 3.14.2
+
+Each block below is a real subprocess run. STDERR is included only
+when the command writes to it (the J6 cases intentionally do).
+
+==============================================================================
+CASE: Transfer curve (Figure evidence)
+COMMAND: py main.py transfer --idss-ma 8 --vp -4 --output outputs/transfer_curve.png
+EXIT CODE: 0
+--- STDOUT ---
+Plot   : outputs\transfer_curve.png
+JFET Transfer Characteristic
+Inputs : IDSS = 8 mA, VP = -4 V
+Model  : ID = IDSS * (1 - VGS/VP)^2 for -4 V <= VGS <= 0 V
+VGS (V)    ID (mA)
+--------   -------
+  -4.000     0.000
+  -3.600     0.080
+  -3.200     0.320
+  -2.800     0.720
+  -2.400     1.280
+  -2.000     2.000
+  -1.600     2.880
+  -1.200     3.920
+  -0.800     5.120
+  -0.400     6.480
+   0.000     8.000
+
+==============================================================================
+CASE: J1 - Transfer at VGS = 0 V
+COMMAND: py main.py point --idss-ma 8 --vp -4 --vgs 0
+EXIT CODE: 0
+--- STDOUT ---
+JFET Transfer Point
+Inputs : IDSS = 8 mA, VP = -4 V, VGS = 0 V
+ID     = 8.0000 mA
+Region : SATURATION MODEL RANGE (VP <= VGS <= 0)
+
+==============================================================================
+CASE: J2 - Cutoff at VGS = VP = -4 V
+COMMAND: py main.py point --idss-ma 8 --vp -4 --vgs -4
+EXIT CODE: 0
+--- STDOUT ---
+JFET Transfer Point
+Inputs : IDSS = 8 mA, VP = -4 V, VGS = -4 V
+ID     = 0.0000 mA
+Region : CUTOFF (VGS <= VP, ID = 0)
+
+==============================================================================
+CASE: J3 - Transfer at VGS = -2 V
+COMMAND: py main.py point --idss-ma 8 --vp -4 --vgs -2
+EXIT CODE: 0
+--- STDOUT ---
+JFET Transfer Point
+Inputs : IDSS = 8 mA, VP = -4 V, VGS = -2 V
+ID     = 2.0000 mA
+Region : SATURATION MODEL RANGE (VP <= VGS <= 0)
+
+==============================================================================
+CASE: J4 - Self-bias Q-point at VDD = 15 V
+COMMAND: py main.py qpoint --vdd 15 --rd-kohm 2 --rs-kohm 1 --idss-ma 8 --vp -4 --output outputs/qpoint.png
+EXIT CODE: 0
+--- STDOUT ---
+JFET Self-Bias Q-Point
+Inputs : VDD = 15 V, RD = 2 kOhm, RS = 1 kOhm, IDSS = 8 mA, VP = -4 V
+IDQ    = 2.0000 mA
+VGSQ   = -2.0000 V
+VDSQ   = 9.0000 V
+VD     = 11.0000 V
+VS     = 2.0000 V
+Region : SATURATION
+Status : OK - Shockley saturation model applies.
+Plot   : outputs\qpoint.png
+
+==============================================================================
+CASE: J5 - Low VDD warning at VDD = 6 V
+COMMAND: py main.py qpoint --vdd 6 --rd-kohm 2 --rs-kohm 1 --idss-ma 8 --vp -4 --output outputs/qpoint_warning.png
+EXIT CODE: 0
+--- STDOUT ---
+JFET Self-Bias Q-Point
+Inputs : VDD = 6 V, RD = 2 kOhm, RS = 1 kOhm, IDSS = 8 mA, VP = -4 V
+IDQ    = 2.0000 mA
+VGSQ   = -2.0000 V
+VDSQ   = 0.0000 V
+VD     = 2.0000 V
+VS     = 2.0000 V
+Region : OHMIC
+WARNING: VDS < VGS - VP: the Shockley saturation model is not applicable (ohmic region).
+Status : MODEL NOT APPLICABLE - do not report this as a verified Q-point.
+Plot   : outputs\qpoint_warning.png
+
+==============================================================================
+CASE: J6a - Invalid VP (must exit 2)
+COMMAND: py main.py point --idss-ma 8 --vp 2 --vgs -1
+EXIT CODE: 2
+--- STDOUT ---
+
+--- STDERR ---
+ERROR: VP must be negative for an N-channel JFET (VP < 0 V).
+
+==============================================================================
+CASE: J6b - Invalid VGS > 0 (must exit 2)
+COMMAND: py main.py point --idss-ma 8 --vp -4 --vgs 1
+EXIT CODE: 2
+--- STDOUT ---
+
+--- STDERR ---
+ERROR: VGS > 0 V is outside the model scope of this lab.
+
+==============================================================================
+CASE: D1 - Design RS for target ID = 3 mA
+COMMAND: py main.py design-rs --vdd 15 --rd-kohm 2 --idss-ma 8 --vp -4 --target-id-ma 3 --output outputs/design_rs.png
+EXIT CODE: 0
+--- STDOUT ---
+JFET RS Design (Option B)
+Inputs : VDD = 15 V, RD = 2 kOhm, IDSS = 8 mA, VP = -4 V
+Target ID = 3 mA
+Target VGS = -1.5505 V
+Required RS = 516.84 Ohm = 0.5168 kOhm
+JFET Self-Bias Q-Point
+Inputs : VDD = 15 V, RD = 2 kOhm, RS = 0.516837 kOhm, IDSS = 8 mA, VP = -4 V
+IDQ    = 3.0000 mA
+VGSQ   = -1.5505 V
+VDSQ   = 7.4495 V
+VD     = 9.0000 V
+VS     = 1.5505 V
+Region : SATURATION
+Status : OK - Shockley saturation model applies.
+Plot   : outputs\design_rs.png
+
+==============================================================================
+CASE: D2 - Design RS for target VGS = -1.5 V
+COMMAND: py main.py design-rs --vdd 15 --rd-kohm 2 --idss-ma 8 --vp -4 --target-vgs -1.5 --output outputs/design_rs_vgs.png
+EXIT CODE: 0
+--- STDOUT ---
+JFET RS Design (Option B)
+Inputs : VDD = 15 V, RD = 2 kOhm, IDSS = 8 mA, VP = -4 V
+Target VGS = -1.5 V
+Required RS = 480.00 Ohm = 0.4800 kOhm
+JFET Self-Bias Q-Point
+Inputs : VDD = 15 V, RD = 2 kOhm, RS = 0.48 kOhm, IDSS = 8 mA, VP = -4 V
+IDQ    = 3.1250 mA
+VGSQ   = -1.5000 V
+VDSQ   = 7.2500 V
+VD     = 8.7500 V
+VS     = 1.5000 V
+Region : SATURATION
+Status : OK - Shockley saturation model applies.
+Plot   : outputs\design_rs_vgs.png
+

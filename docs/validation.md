@@ -2,6 +2,9 @@
 
 > ทุกค่าที่บันทึกในไฟล์นี้มาจากการรันโปรแกรมจริงในโฟลเดอร์ `jfet-analyzer`
 > ไม่ได้คัดลอกมาจากกราฟหรือคำตอบของ AI
+>
+> หลักฐานคำสั่ง/ผลรันดิบ: [`evidence/cli_runs.txt`](evidence/cli_runs.txt)
+> · Checklist: [`evidence/audit_checklist.md`](evidence/audit_checklist.md)
 
 ## 1. Test Setup
 

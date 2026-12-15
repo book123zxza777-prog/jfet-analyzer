@@ -164,7 +164,13 @@ jfet-analyzer/
 ├── docs/
 │   ├── ideas.md                # own brainstorm + AI review
 │   ├── design.md               # requirements, contract, architecture
-│   └── validation.md           # manual reference + actual runs
+│   ├── validation.md           # manual reference + actual runs
+│   └── evidence/
+│       ├── README.md           # evidence index
+│       ├── cli_runs.txt        # raw CLI outputs, exit codes, stderr
+│       └── audit_checklist.md  # submission audit
+├── scripts/
+│   └── capture_evidence.py     # regenerate cli_runs.txt
 └── outputs/
     ├── transfer_curve.png
     ├── qpoint.png
@@ -185,6 +191,21 @@ jfet-analyzer/
   warning instead of claiming a valid Q-point.
 - The model is an ideal DC teaching model. It does not include temperature,
   tolerances, AC behavior or device-to-device variation.
+
+## Verification Evidence
+
+- [`docs/evidence/cli_runs.txt`](docs/evidence/cli_runs.txt) — raw command,
+  exit code, stdout and stderr for every validation case
+- [`docs/evidence/audit_checklist.md`](docs/evidence/audit_checklist.md) —
+  submission checklist and audit results
+- [`docs/evidence/README.md`](docs/evidence/README.md) — evidence index and
+  reproduction command
+
+Regenerate the raw evidence with:
+
+```powershell
+py scripts/capture_evidence.py
+```
 
 ## Validation
 
